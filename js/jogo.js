@@ -5,7 +5,7 @@
    - Cada função tem UMA definição. Para mudar um comportamento, edite a função no módulo dela.
    - Não acrescente camadas no fim do arquivo (const _x=f; f=function(){...}) nem repita "function nome(". O jogo avisa na tela se isso acontecer.
    - A inicialização fica sempre na última linha. Depois de editar, abra o jogo e toque em "🧪 Testar o jogo". */
-const VERSAO='25';let TESTING=false;
+const VERSAO='26';let TESTING=false;
 (function(){const t0=performance.now();let n=0;addEventListener('error',e=>{if(performance.now()-t0<6000||++n>=3){const b=document.getElementById('errbar');if(b){b.textContent='⚠ Erro: '+(e.message||'desconhecido')+(e.lineno?' (linha '+e.lineno+')':'')+' — toque para fechar';b.style.display='block'}}})})();
 /* ===== MÓDULO 1 · NÚCLEO: utilitários, constantes e estado global ===== */
 let RNG=Math.random,CODE='',SHOWTH=0;try{SHOWTH=localStorage.getItem('naufrago_th')=='1'?1:0}catch(e){}
@@ -185,7 +185,7 @@ function decide(a){if(!a.kid&&(blk()=='sono'||a.th<30||a.hu<25))G.q[a.id]=[];con
  if(!start(a,ac)){start(a,'rest');ac='rest';w='⚙ '+INS.rest}a.hist=(a.hist||[]).concat(ac).slice(-5);a.thought=w;a.tt=clock}
 const DZ={'água ruim':['disenteria',3,8],'peixe cru':['intoxicação',2,9],'carne crua':['intoxicação',2,9],'gripe':['gripe',3,5],'ferida':['infecção',5,6],'calor':['insolação',2,7]};
 function sick(a,w){const d=DZ[w]||DZ.gripe;if(a.sick<=0){a.sick=d[1];a.dz=d[0];a.dd=d[2];L(a.name+' adoeceu: '+d[0]+'.')}}
-function die(a,c){if(G&&a.id===G.fav&&a.alive){L('⭐ Seu favorito, '+a.name+', morreu: '+c+'.');marco('⭐ Morre '+a.name+', o favorito')}try{inherit(a)}catch(e){}G.lastDeath=G.day;a.alive=0;a.dcause=c;a.dday=G.day;G.deaths++;{const k=c.replace(/^morto por.*/,'morto por alguém').replace(/ na epidemia$/,' (epidemia)');G.dc=G.dc||{};G.dc[k]=(G.dc[k]||0)+1}a.rel={};L('💀 '+a.name+' morreu: '+c+'.');
+function die(a,c){if(G&&a.id===G.fav&&a.alive){L('⭐ Seu favorito, '+a.name+', morreu: '+c+'.');marco('⭐ Morre '+a.name+', o favorito')}try{inherit(a)}catch(e){}G.lastDeath=G.day;a.alive=0;a.dcause=c;a.dday=G.day;try{bury(a,c)}catch(e){}G.deaths++;{const k=c.replace(/^morto por.*/,'morto por alguém').replace(/ na epidemia$/,' (epidemia)');G.dc=G.dc||{};G.dc[k]=(G.dc[k]||0)+1}a.rel={};L('💀 '+a.name+' morreu: '+c+'.');
  const s=a.sp!=null?byId(a.sp):null;if(s&&s.alive){s.sp=null;s.bond=0;s.widow=G.day;s.mo=cl(s.mo-25);remTo(s,'perdi '+(a.sex=='f'?'minha companheira ':'meu companheiro ')+a.name)}
  for(const o of G.ag){if(!o.alive||o===a||o===s)continue;const k=kin(a,o);if(k||relOf(o,a)>=40){o.mo=cl(o.mo-(k?18:10));if(k&&!o.kid&&R()<.2)harden(o,'perder '+a.name);remTo(o,(k?'perdi um familiar: ':'perdi um amigo: ')+a.name)}}
  if(!a.kid&&a.sk){const t=Object.entries(a.sk).sort((x,y)=>y[1]-x[1])[0];if(t&&t[1]>=6){const hs=kidsOf(a).filter(o=>o.alive&&o.sk);hs.forEach(o=>o.sk[t[0]]=Math.min(10,(o.sk[t[0]]||0)+.6));if(hs.length)L('🕯 '+a.name+' deixou seu saber de '+SKL[t[0]][1].toLowerCase()+' para '+hs.map(o=>o.name).join(', ')+'.')}}
@@ -292,7 +292,7 @@ for(const p of ad)if(p.sex=='f'){if(R()<.5){G.crop++;G.fx.push({x:p.x,y:p.y-26,t
 for(const a of G.ag)if(a.alive&&!a.kid&&(!a.mt||!a.mt.alive)){const f=tamed().find(p=>p.age>=3&&p.hu>=40&&!(p.rd&&p.rd.alive&&p.rd.mt===p));if(f){a.mt=f;f.rd=a}}
 if(pets().filter(p=>!p.tame).length<6&&R()<.35){const q=spotB('f',CX,CY,100,560,30,.7);mkPet(q.x,q.y,0,4)};G.hist=G.hist||[];G.hist.push({d:G.day,p:G.ag.filter(a=>a.alive).length,b:tamed().length,f:food0()});if(G.hist.length>400)G.hist.shift();snap();const n=alv(),food=food0(),hut=ST('hut').length;G.maxp=Math.max(G.maxp,n);
 if(G.day>=4&&G.day%2==0&&n<popCap()&&!art('fechar')&&food>=n*(season()==2?8:5)*(art('acolhimento')?.7:art('fronteira')?1.4:1)&&R()<.75*(wq().reach||1)&&season()!=3){const nm=NMS.filter(x=>!G.ag.some(a=>a.name==x));const an=R()*6.283,rr0=rr(an)*.93,a=mk(R()<.5?'m':'f','?',1,CX+Math.cos(an)*RX*rr0,CY+Math.sin(an)*RY*rr0,75);a.name=freeName(a.sex);a.age=Math.floor(rnd(18,40));if(art('fronteira'))a.prova=G.day+10;L('🚣 '+a.name+' chegou à ilha ('+ttl(a)+') e entrou na comunidade!');0}}const al=G.ag.filter(a=>a.alive),ad=al.filter(a=>!a.kid),food=food0();research();assignJobs();checkStage();hazards();if(hasCiv('praca'))al.forEach(a=>a.mo=Math.min(100,a.mo+1.5));
-socialDay();justiceDay();destinyDay();legendDay();disasterDay();endingDay();worldDay();cityFoot();reformDay();relayout();clearTown();econDay();regimeDay();powerDay();faithDay();threatDay();fate();
+socialDay();justiceDay();destinyDay();legendDay();disasterDay();endingDay();worldDay();cityFoot();reformDay();relayout();clearTown();econDay();regimeDay();powerDay();faithDay();threatDay();fate();tradDay();
 G.sc=(food<ad.length*.25?(G.sc||0)+1:0);if(G.sc>=3&&ad.length>=10){G.sc=0;const go=ad.filter(a=>a.id!=G.leader).sort((p,q)=>(p.mo+p.bond)-(q.mo+q.bond)).slice(0,Math.max(1,Math.floor(ad.length*.15)));go.forEach(a=>{a.alive=0;a.mig=1;a.dcause='migrou';a.dday=G.day;a._sl=0});cnt('migracoes');cnt('migrantes',go.length);L('🧳 Por causa da escassez, '+go.length+' moradores migraram para outra região.')};fixEco()}
 function step(dd){
  G.tt+=dd;const hr=H(),s=season();
@@ -853,7 +853,7 @@ const sh=(x,y,w)=>{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,
 const TP3=[['#2d6a2c','#48993a','#8ccf56'],['#58297a','#8b4fb3','#c78be8'],['#872838','#c14a54','#f29c6c'],['#5d7d6e','#86a897','#c4dccd']],KK=[[0,-34,15],[-11,-26,11],[11,-26,11],[0,-22,12]];
 function dOre(o){sh(o.x,o.y+2,14);ctx.fillStyle='#4a4a52';ctx.beginPath();ctx.moveTo(o.x-12,o.y+2);ctx.lineTo(o.x-6,o.y-14);ctx.lineTo(o.x+4,o.y-18);ctx.lineTo(o.x+13,o.y+2);ctx.fill();ctx.fillStyle='#7c7c86';ctx.beginPath();ctx.moveTo(o.x-6,o.y-14);ctx.lineTo(o.x+4,o.y-18);ctx.lineTo(o.x+1,o.y-4);ctx.fill();ctx.fillStyle=o.q>0?'#c8682a':'#555';[[-5,-3],[3,-8],[6,-2]].forEach(p=>ctx.fillRect(o.x+p[0],o.y+p[1],3,3))}
 function dAn(n){const f=n.tx>n.x?1:-1,m=Math.hypot(n.tx-n.x,n.ty-n.y)>3,l=m?Math.sin(clock*10+n.x)*2:0;sh(n.x,n.y,9);ctx.fillStyle='#b07a44';ctx.beginPath();ctx.ellipse(n.x,n.y-8,8,4.5,0,0,7);ctx.fill();ctx.fillRect(n.x+f*7-1.5,n.y-15,3,7);ctx.beginPath();ctx.arc(n.x+f*9,n.y-16,3.2,0,7);ctx.fill();ctx.fillStyle='#6a4524';ctx.fillRect(n.x-5+l,n.y-5,2,5);ctx.fillRect(n.x+3-l,n.y-5,2,5);ctx.fillStyle='#f0e0c0';ctx.fillRect(n.x-f*8,n.y-10,2,2)}
-function dStBase(o){const x=o.x,y=o.y,n=H()>=19||H()<6;
+function dStBase(o){if(o.k=='cem'||o.k=='est')return dTrad(o);const x=o.x,y=o.y,n=H()>=19||H()<6;
 if(o.k=='hut'){sh(x,y+4,26);const dm=o.hp<50,lv=o.lv||1;ctx.fillStyle=dm?'#6e5036':['#9c7144','#8a5a34','#a3a6a2'][lv-1];ctx.fillRect(x-15,y-15,30,19);if(lv==3){ctx.fillStyle='rgba(0,0,0,.16)';for(let j=0;j<3;j++)for(let i=0;i<4;i++)ctx.fillRect(x-14+i*8-(j%2)*3,y-12+j*6,6,1)}ctx.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<6;i++)ctx.fillRect(x-15+i*5,y-15,1,19);ctx.fillStyle='rgba(255,255,255,.13)';ctx.fillRect(x-15,y-15,30,2);
 ctx.fillStyle='#3a2410';ctx.fillRect(x-4.5,y-9,9,13);ctx.fillStyle='#8a5a2e';ctx.fillRect(x-3.5,y-8,7,12);ctx.fillStyle='#d9a94a';ctx.fillRect(x+1.5,y-2,1.4,1.4);
 ctx.fillStyle=n?'#ffd36a':'#8ecae6';ctx.fillRect(x+7,y-11,6,6);ctx.strokeStyle='#3a2410';ctx.lineWidth=1;ctx.strokeRect(x+7,y-11,6,6);ctx.beginPath();ctx.moveTo(x+10,y-11);ctx.lineTo(x+10,y-5);ctx.stroke();
@@ -970,10 +970,11 @@ const pr=PD.r*(.55+.45*PD.lvl);ctx.fillStyle=PD.lvl<.3?'#8a9a6a':'#4aa8d8';ctx.b
  const bt=G.boat;if(bt){ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.moveTo(bt.x-18,bt.y-6);ctx.quadraticCurveTo(bt.x,bt.y+14,bt.x+18,bt.y-6);ctx.fill();ctx.fillStyle='#f4efe0';ctx.beginPath();ctx.moveTo(bt.x,bt.y-8);ctx.lineTo(bt.x,bt.y-34);ctx.lineTo(bt.x+13,bt.y-10);ctx.fill()}
  G.fx=G.fx.filter(f=>clock-f.t<2);G.fx.forEach(f=>{ctx.globalAlpha=1-(clock-f.t)/2;ctx.font='16px sans-serif';ctx.fillText(f.e,f.x,f.y-(clock-f.t)*14);ctx.globalAlpha=1});
  if(G.w!='sol'&&season()!=3){ctx.strokeStyle='rgba(190,215,235,.55)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<400;i++){const x=((i*57+clock*(G.w=='chuva'?30:70))%(W+160))-80,y=((i*89+clock*260)%(H0+160))-80;ctx.moveTo(x,y);ctx.lineTo(x-4,y+11)}ctx.stroke()}
- seasonFx(vx0,vx1,vy0,vy1);ctx.setTransform(1,0,0,1,0,0);
- const na=.62*(1-b)+(G.w=='tempestade'?.28:G.w=='chuva'?.1:0);ctx.fillStyle='rgba(6,12,45,'+na.toFixed(2)+')';ctx.fillRect(0,0,w,h);
+ trWorld();seasonFx(vx0,vx1,vy0,vy1);ctx.setTransform(1,0,0,1,0,0);
+ const na=.62*(1-b)+trEcl()*.55+(G.w=='tempestade'?.28:G.w=='chuva'?.1:0);ctx.fillStyle='rgba(6,12,45,'+na.toFixed(2)+')';ctx.fillRect(0,0,w,h);
  if((hr>17.3&&hr<19.6)||(hr>5&&hr<7.2)){ctx.fillStyle='rgba(255,130,60,.14)';ctx.fillRect(0,0,w,h)}
  if(G.w=='tempestade'&&R()<.02){ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(0,0,w,h)}
+ trSky(w,h,b);
  ctx.globalCompositeOperation='lighter';ST('fire').forEach(f=>{if(f.fuel>0){const x=(VX+f.x*VS)*dpr,y=(VY+f.y*VS)*dpr,r=95*VS*dpr,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,150,50,.5)');g.addColorStop(1,'rgba(255,150,50,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}});nightFx(b);ctx.globalCompositeOperation='source-over';
  ctx2.setTransform(1,0,0,1,0,0);ctx2.clearRect(0,0,c2.width,c2.height);const q=DP2;ctx2.font=(11*q)+'px system-ui,sans-serif';
  const cx0=c2.width/2,cy0=c2.height/2,used=[],MXB=SHOWTH?8:4;BUB.splice(0).map(b=>{b.sx=(VX+b.x*VS)*q;b.sy=(VY+b.y*VS)*q;b.k=b.pr*1e6+Math.hypot(b.sx-cx0,b.sy-cy0);return b}).sort((u,v)=>u.k-v.k).forEach(b=>{if(used.length>=MXB)return;const t=b.t,w=ctx2.measureText(t).width+10*q,sx=b.sx,sy=b.sy,bx=Math.max(4,Math.min(c2.width-w-4,sx-w/2)),bh=17*q;if(sy<-bh||sy>c2.height)return;if(used.some(u=>bx<u[0]+u[2]+3*q&&u[0]<bx+w+3*q&&sy<u[1]+bh+2*q&&u[1]<sy+bh+2*q))return;used.push([bx,sy,w]);ctx2.fillStyle='rgba(255,252,240,.95)';ctx2.beginPath();ctx2.roundRect?ctx2.roundRect(bx,sy,w,17*q,7*q):ctx2.rect(bx,sy,w,17*q);ctx2.fill();ctx2.fillStyle='#1d2a33';ctx2.fillText(t,bx+5*q,sy+12.5*q)})}const w=cv.width,h=cv.height,hr=H(),b=Math.pow(Math.max(0,Math.sin((hr-6)/12*Math.PI)),.5);ctx.setTransform(1,0,0,1,0,0);
@@ -992,7 +993,7 @@ ctx.restore()}
 /* ===== v15 · VISUAL: árvores que não escondem a vila, roupas e acessórios, fumaça, folhas, neve, luzes da noite e farol ===== */
 let OCC=[],GLOWC=null;
 /* lugar de plantar: longe das casas, prédios, lavouras e fogueiras */
-const farTown=p=>!G.st.some(s=>(s.k=='hut'||s.k=='civ'||s.k=='farm'||s.k=='fire'||s.k=='cist'||s.k=='pen')&&Math.hypot(s.x-p.x,s.y-p.y)<70+(s.r||0)*.8);
+const farTown=p=>!G.st.some(s=>(s.k=='hut'||s.k=='civ'||s.k=='farm'||s.k=='fire'||s.k=='cist'||s.k=='pen'||s.k=='cem'||s.k=='est')&&Math.hypot(s.x-p.x,s.y-p.y)<70+(s.r||0)*.8);
 /* de costas: andando para cima, mostra o cabelo em vez do rosto */
 const bk_=(a,mv)=>!!(mv&&a.ty!=null&&a.ty<a.y-6&&Math.abs(a.tx-a.x)<Math.abs(a.ty-a.y));
 /* acessórios: cachecol e gorro no inverno, coroa do líder, quepe do policial, cinto de ouro dos ricos */
@@ -1288,6 +1289,100 @@ try{const q=new URLSearchParams(location.search).get('ilha');if(q&&$('seed'))$('
 function shareIsl(){const c=G&&G.code;if(!c)return;const web=/^https?:$/.test(location.protocol),u=web?location.origin+location.pathname+'?ilha='+c:'',t='Minha ilha no Náufrago IA: '+townName()+', '+civName().toLowerCase()+' de '+alv()+' pessoas no dia '+G.day+'. Código da ilha: '+c+'.';
  if(!web){L('🔑 Código da ilha: '+c+'. No site publicado, este botão gera um link que abre a mesma ilha.');return}
  if(navigator.share)navigator.share({title:'Náufrago IA',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u).then(()=>L('🔗 Link da ilha copiado: '+u),()=>L('🔗 Link da ilha: '+u))}catch(e){L('🔗 Link da ilha: '+u)}}}
+/* ===== v25 · TRADIÇÕES: cemitério e funerais, céu e mar raros, festival e torneio anual, estátua do herói ===== */
+const TRD=()=>G.trad=G.trad||{},isHero=l=>!!l&&!BADL.includes(l.t),ela=(a,m,f)=>a&&a.sex=='f'?f:m,
+ yearN=()=>Math.floor((G.day-1)/60)+1,ordN=n=>n+'º',deTown=()=>G.town?'de '+G.town:'do acampamento',Town=()=>G.town||'O acampamento';
+/* lugar livre para cemitério e estátua: em terra, fora do lago e longe de prédios e lavouras (com mata, abre clareira) */
+function tradSpot(r,r0,r1,mata){const s=SCL[G.stage||0];for(let i=0;i<240;i++){const an=R()*6.283,d=rnd(r0,r1)*s,x=CX+15+Math.cos(an)*d,y=CY+35+Math.sin(an)*d*.8;
+  if(landN(x,y)>=.66||Math.hypot(PD.x-x,PD.y-y)<PD.r+r+16)continue;if(G.st.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||(o.k=='farm'?24:16))+r+14))continue;
+  if(!mata&&G.trees.some(t=>Math.hypot(t.x-x,t.y-y)<r+8))continue;return{x,y}}return null}
+function clearAt(p,r){G.trees=G.trees.filter(t=>{if(Math.hypot(t.x-p.x,t.y-p.y)<r){G.wood+=2;return false}return true})}
+/* ---- cemitério e funerais ---- */
+function bury(a,c){if(!G||!a||a.mig||a.exiled)return;const T=TRD();let cm=G.st.find(o=>o.k=='cem');
+ if(!cm){const p=tradSpot(42,150,250)||tradSpot(42,150,330,1);if(!p)return;clearAt(p,52);cm={k:'cem',x:p.x,y:p.y,r:42,gr:[]};G.st.push(cm);L('⚰ Os moradores separaram um terreno para o cemitério da ilha.');marco('⚰ Nasce o cemitério '+deTown())}
+ const lg=(G.lend||[]).find(l=>l.id===a.id);cm.gr.push({id:a.id,n:a.name,sx:a.sex,d:G.day,c:String(c||''),h:lg&&isHero(lg)?lg.t:null});
+ if(cm.gr.length>400){const i=cm.gr.findIndex(g=>!g.h);cm.gr.splice(i<0?0:i,1)}(T.fun=T.fun||[]).push(a.id)}
+function funeralDay(){const T=TRD(),cm=G.st.find(o=>o.k=='cem');if(!cm||!(T.fun||[]).length)return;const ids=T.fun.splice(0),ds=ids.map(byId).filter(Boolean);if(!ds.length)return;
+ const al=G.ag.filter(okP);let tot=0;
+ for(const d of ds){const g=cm.gr.find(x=>x.id===d.id),hero=g&&g.h,fam=al.filter(o=>o.sp===d.id||(o.pa||[]).includes(d.id)||(d.pa||[]).includes(o.id)),
+   att=hero?al:al.filter(o=>fam.includes(o)||((o.rel||{})[d.id]||0)>=20);
+  att.forEach(o=>{o.mo=cl(o.mo+3);remTo(o,'me despedi de '+d.name+' no cemitério')});tot+=att.length;
+  if(ds.length==1)L(hero?'⚰ A ilha inteira se despediu de '+d.name+', '+hero+'.':att.length>=2?'⚰ Funeral de '+d.name+': '+att.length+' pessoas se despediram.':'⚰ '+d.name+ela(d,' foi enterrado',' foi enterrada')+' em silêncio.');
+  if(hero&&!/^mestr/.test(hero))marco('⚰ Funeral de '+d.name+', '+hero)}
+ if(ds.length>1)L('⚰ Funerais de '+ds.slice(0,3).map(d=>d.name).join(', ')+(ds.length>3?' e mais '+(ds.length-3):'')+': '+tot+' despedidas.');
+ G.fx.push({x:cm.x,y:cm.y-24,t:clock,e:'🕯'});cnt('funerais',ds.length)}
+function graveDay(){const T=TRD(),cm=G.st.find(o=>o.k=='cem');if(!cm||!cm.gr.length)return;const al=G.ag.filter(okP);if(!al.length)return;
+ /* Dia da Memória: uma vez por ano, no começo do outono */
+ if((G.day-1)%60==31&&cm.gr.length>=3){T.mem=G.day;al.forEach(o=>o.mo=cl(o.mo+5));cm.gr.forEach(g=>g.fl=G.day);L('🕯 Dia da Memória: '+Town()+' acende velas no cemitério para '+cm.gr.length+' pessoas que se foram.');return}
+ if(R()>.18)return;
+ /* alguém visita o túmulo de um parente, de um amigo ou de um herói */
+ const cand=[];for(const o of al)for(const g of cm.gr){const d=byId(g.id);const k=(o.pa||[]).includes(g.id)||o.sp===g.id||(d&&(d.pa||[]).includes(o.id))?3:((o.rel||{})[g.id]||0)>=30?2:g.h?1:0;if(k)cand.push([o,g,k])}
+ if(!cand.length)return;cand.sort((p,q)=>q[2]-p[2]+R()*1.5-.75);const[o,g]=cand[0];o.mo=cl(o.mo+4);g.fl=G.day;remTo(o,'levei flores ao túmulo de '+g.n);
+ if(G.day-(T.visL||-99)>=8){T.visL=G.day;L('🌹 '+o.name+' levou flores ao túmulo de '+g.n+(g.h?', '+g.h:'')+'.')}}
+/* ---- céu e mar raros ---- */
+function skyDay(){const T=TRD();if(T.sky&&G.tt>T.sky.b)T.sky=null;if(T.sky||G.day<8||G.day-(T.skyD||-99)<18)return;const s=season(),r=R(),d0=Math.floor(G.tt);let k=null;
+ if(r<.012)k='cometa';else if(r<.02)k='eclipse';else if(s==3&&r<.07)k='aurora';else if(s<2&&r<.075)k='baleias';if(!k)return;
+ T.skyD=G.day;T.nsk=T.nsk||{};const n=T.nsk[k]=(T.nsk[k]||0)+1,al=G.ag.filter(okP),one=al.length?pick(al):null;
+ if(k=='cometa'){T.sky={k,a:d0+.75,b:d0+3.25,an:R()*.6-.3};L('☄ Um cometa risca o céu da ilha. Por três noites, ninguém consegue tirar os olhos dele.');al.forEach(o=>o.mo=cl(o.mo+4));if(one)remTo(one,'vi o cometa e senti que algo grande vai acontecer');marco(n==1?'☄ Passa o grande cometa: os mais velhos vão contar essa noite por gerações':'☄ O cometa voltou ('+n+'ª vez)')}
+ if(k=='eclipse'){T.sky={k,a:d0+10.6/24,b:d0+12/24};L('🌑 Eclipse! O sol vai sumir no meio do dia.');if(one){one.mo=cl(one.mo-8);L('😨 '+one.name+' diz que o eclipse é um mau presságio.')}marco('🌑 O dia virou noite: eclipse sobre a ilha')}
+ if(k=='aurora'){T.sky={k,a:d0+.8,b:d0+1.22};L('🌌 Luzes coloridas vão dançar no céu esta noite de inverno.');al.forEach(o=>o.mo=cl(o.mo+6));if(n==1)marco('🌌 A primeira aurora vista na ilha')}
+ if(k=='baleias'){T.sky={k,a:d0,b:d0+1.6,an:R()*6.283};G.fish=Math.min(fishK(),G.fish+fishK()*.15);al.forEach(o=>o.mo=cl(o.mo+3));L('🐋 Baleias passam perto da ilha! Os peixes vieram junto.');if(n==1)marco('🐋 As primeiras baleias vistas da ilha')}
+ cnt('ceu')}
+const skyOn=k=>{const s=G&&G.trad&&G.trad.sky;return s&&s.k==k&&G.tt>=s.a&&G.tt<=s.b?s:null},
+ trEcl=()=>{const s=skyOn('eclipse');return s?Math.sin(Math.PI*(G.tt-s.a)/(s.b-s.a)):0};
+/* desenho do céu, por cima da tela (cometa e aurora só aparecem à noite) */
+function trSky(w,h,b){if(!G||!G.trad||!G.trad.sky)return;const c=skyOn('cometa'),au=skyOn('aurora'),dk=cl((.55-b)/.35,0,1);if(dk<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+ if(c){const u=(G.tt-c.a)/(c.b-c.a),x=w*(.85-u*.55),y=h*(.12+u*.06),an=2.6+c.an,L2=Math.min(w,h)*.33,tx=x+Math.cos(an)*L2,ty=y+Math.sin(an)*L2*-1,g=ctx.createLinearGradient(x,y,tx,ty);
+  g.addColorStop(0,'rgba(220,240,255,'+(.75*dk).toFixed(2)+')');g.addColorStop(1,'rgba(120,170,255,0)');ctx.strokeStyle=g;ctx.lineCap='round';for(const lw of[10,5,2]){ctx.lineWidth=lw*h/900;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()}
+  const hg=ctx.createRadialGradient(x,y,0,x,y,h*.025);hg.addColorStop(0,'rgba(255,255,255,'+dk.toFixed(2)+')');hg.addColorStop(1,'rgba(160,200,255,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(x,y,h*.025,0,7);ctx.fill()}
+ if(au){const f=Math.sin(Math.PI*cl((G.tt-au.a)/(au.b-au.a),0,1))*dk;for(let k=0;k<3;k++){const col=['80,255,170','120,200,255','200,120,255'][k];ctx.beginPath();for(let i=0;i<=24;i++){const x=w*i/24,y=h*(.1+k*.05)+Math.sin(i*.55+clock*.35+k)*h*.035;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  for(let i=24;i>=0;i--){const x=w*i/24,y=h*(.22+k*.05)+Math.sin(i*.5+clock*.3+k*2)*h*.03;ctx.lineTo(x,y)}ctx.closePath();const g=ctx.createLinearGradient(0,0,0,h*.35);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.6,'rgba('+col+','+(.16*f).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fill()}}
+ ctx.restore()}
+/* desenho no mundo: baleias no mar e bandeirinhas no dia do festival */
+function trWorld(){if(!G||!G.trad)return;const bw=skyOn('baleias');
+ if(bw)for(let i=0;i<3;i++){const an=bw.an+i*.35+clock*.012,d=1.12+i*.05,x=CX+Math.cos(an)*RX*rr(an)*d,y=CY+Math.sin(an)*RY*rr(an)*d,dv=Math.sin(clock*.5+i*2),dir=Math.cos(an+1.57)<0?-1:1;
+  if(dv<-.3)continue;ctx.save();ctx.translate(x,y);ctx.scale(dir*1.9,1.9);ctx.globalAlpha=.85;ctx.fillStyle='#2c3e57';ctx.beginPath();ctx.ellipse(0,0,22,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-32,-7);ctx.lineTo(-30,0);ctx.lineTo(-32,7);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8fa6bf';ctx.beginPath();ctx.ellipse(4,3,12,2.5,0,0,7);ctx.fill();ctx.restore();ctx.globalAlpha=1;
+  const sp=(clock*.7+i*.37)%1;if(sp<.25){ctx.fillStyle='rgba(255,255,255,'+(.8*(1-sp*4)).toFixed(2)+')';for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(x+dir*22+(j-2)*4*sp*8,y-16-sp*60+Math.abs(j-2)*sp*16,3,0,7);ctx.fill()}}}
+ if(G.trad.festD===G.day){const c=G.st.find(o=>o.k=='civ'&&o.t=='salao')||ST('fire')[0];if(c){const R0=70,cols=['#e74c3c','#f1c40f','#3498db','#2ecc71','#9b59b6'];ctx.strokeStyle='rgba(90,60,30,.8)';ctx.lineWidth=1;
+  for(let s=0;s<8;s++){const a0=s/8*6.283,a1=(s+1)/8*6.283,x0=c.x+Math.cos(a0)*R0,y0=c.y+Math.sin(a0)*R0*.6-18,x1=c.x+Math.cos(a1)*R0,y1=c.y+Math.sin(a1)*R0*.6-18;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,(y0+y1)/2+8,x1,y1);ctx.stroke();
+   for(let j=1;j<6;j++){const t=j/6,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t+8*4*t*(1-t)*.5*2;ctx.fillStyle=cols[(s+j)%5];ctx.beginPath();ctx.moveTo(px-2.5,py);ctx.lineTo(px+2.5,py);ctx.lineTo(px,py+5);ctx.closePath();ctx.fill()}}}}}
+/* ---- festival e torneio anual (meio do verão) ---- */
+const PROVAS={pesca:['🎣','pesca',a=>(a.sk&&a.sk.pesca||0)*2],corrida:['🏃','corrida',a=>(a.age<40?6:a.age<70?3:0)+(a.en||50)/25],forca:['💪','força',a=>(a.sk&&(a.sk.lenha||0)+(a.sk.construcao||0)||0)+(a.hp||50)/25],colheita:['🧺','colheita',a=>(a.sk&&(a.sk.lavoura||0)+(a.sk.coleta||0))||0],caca:['🏹','arco e flecha',a=>(a.sk&&a.sk.caca||0)*2]};
+function festivalDay(){const T=TRD();if((G.day-1)%60!=24)return;const al=G.ag.filter(o=>okP(o)&&!(o.sick>0)&&o.age<130),y=yearN();
+ if(al.length<4)return;if(food0()<alv()*2){if(T.fest&&T.fest.length)L('🎪 Sem comida sobrando, o festival deste ano foi cancelado.');return}
+ T.festD=G.day;G.festa=G.day;let k=Math.ceil(alv()/3);while(k-->0){if(G.crop>0)G.crop--;else if(G.fruit>0)G.fruit--;else if(G.fishI>0)G.fishI--;else break}
+ T.fest=T.fest||[];const nf=T.fest.length+1,ps=Object.keys(PROVAS).sort(()=>R()-.5).slice(0,3),ws=[];
+ L('🎪 '+ordN(nf)+' Festival '+deTown()+': a ilha para para as disputas do ano!');if(nf==1)marco('🎪 Primeiro festival e torneio '+deTown());
+ for(const p of ps){const[e,nm,sc]=PROVAS[p];let best=null,bs=-1;for(const a of al){const v=sc(a)+R()*6;if(v>bs){bs=v;best=a}}if(!best)continue;
+  best.tor=(best.tor||0)+1;best.rp=cl((best.rp||50)+5);best.mo=cl(best.mo+15);remTo(best,'venci a prova de '+nm+' no festival');ws.push([p,best.name]);L('🏆 '+e+' Prova de '+nm+': '+best.name+' venceu!');
+  G.fx.push({x:best.x,y:best.y-30,t:clock,e:'🏆'});if(best.tor>=3)legend(best,ela(best,'campeão da ilha','campeã da ilha'),'venceu '+best.tor+' provas nos festivais')}
+ G.ag.forEach(o=>{if(o.alive)o.mo=cl(o.mo+8)});T.fest.push({y,d:G.day,w:ws});if(T.fest.length>40)T.fest.shift();cnt('festivais')}
+/* ---- estátua do herói ---- */
+function statueDay(){const T=TRD(),ob=G.st.find(o=>o.k=='est'&&o.prog<1);
+ if(ob){const st=Math.min(3,G.stone||0);if(st<1)return;G.stone-=st;ob.prog=Math.min(1,ob.prog+st/30);if(ob.prog>=1){G.ag.forEach(o=>{if(o.alive)o.mo=cl(o.mo+10)});G.ag.filter(o=>o.alive&&o.fam&&o.fam===ob.fam).forEach(o=>o.rp=cl((o.rp||50)+5));
+  L('🗿 A estátua de '+ob.n+' está pronta no centro '+deTown()+'. Todos vieram ver.');marco('🗿 Erguida a estátua de '+ob.n+', '+ob.t);cnt('estatuas')}return}
+ const n=G.st.filter(o=>o.k=='est').length;if(n>=2||G.day-(T.estD||-999)<250||((G.stage||0)<2&&alv()<25)||(G.stone||0)<25||G.wood<15)return;
+ const done=new Set(G.st.filter(o=>o.k=='est').map(o=>o.hid)),hs=(G.lend||[]).filter(l=>isHero(l)&&!done.has(l.id)).map(l=>({l,a:byId(l.id)})).filter(x=>x.a);if(!hs.length)return;
+ hs.sort((p,q)=>(!q.a.alive)-(!p.a.alive)||(q.a.rp||0)-(p.a.rp||0));const{l,a}=hs[0],p=tradSpot(20,40,120)||tradSpot(20,40,170,1);if(!p)return;clearAt(p,30);
+ G.wood-=15;T.estD=G.day;G.st.push({k:'est',x:p.x,y:p.y,r:20,hid:a.id,n:a.name,fam:a.fam,t:l.t,sx:a.sex,prog:0});L('🗿 A comunidade começa a esculpir uma estátua de '+a.name+', '+l.t+'.')}
+/* desenho do cemitério e da estátua */
+function dTrad(o){ctx.save();ctx.translate(o.x,o.y);ctx.scale(o.k=='est'?1.8:1.35,o.k=='est'?1.8:1.35);ctx.translate(-o.x,-o.y);try{dTrad0(o)}finally{ctx.restore()}}
+function dTrad0(o){const x=o.x,y=o.y,era=Tnow?Tnow():0;
+ if(o.k=='cem'){ctx.fillStyle='rgba(40,60,30,.35)';ctx.fillRect(x-34,y-20,68,40);ctx.strokeStyle=era>=3?'#8d8d8d':'#7a5532';ctx.lineWidth=1.6;ctx.strokeRect(x-34,y-20,68,40);
+  ctx.fillStyle=era>=3?'#8d8d8d':'#7a5532';for(let i=0;i<=8;i++){ctx.fillRect(x-34+i*8.5-1,y-24,2,5);ctx.fillRect(x-34+i*8.5-1,y+17,2,5)}
+  const gs=o.gr.slice(-24),fl=G.day;gs.forEach((g,i)=>{const gx=x-28+(i%6)*11,gy=y-12+((i/6)|0)*9;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-3,gy+1,7,2);
+   if(g.h){ctx.fillStyle='#cfcfd4';ctx.fillRect(gx-3,gy-7,7,8);ctx.beginPath();ctx.arc(gx+.5,gy-7,3.5,Math.PI,0);ctx.fill();ctx.fillStyle='#f1c40f';ctx.fillRect(gx,gy-6,1.5,1.5)}
+   else if(era>=2){ctx.fillStyle='#a9a9b0';ctx.fillRect(gx-2,gy-5,5,6);ctx.beginPath();ctx.arc(gx+.5,gy-5,2.5,Math.PI,0);ctx.fill()}
+   else{ctx.fillStyle='#6b4a2a';ctx.fillRect(gx,gy-7,1.6,8);ctx.fillRect(gx-2,gy-5,5.6,1.6)}
+   if(g.fl!=null&&fl-g.fl<6){ctx.fillStyle=['#e74c3c','#f39c12','#ecf0f1'][i%3];ctx.beginPath();ctx.arc(gx+3,gy,1.3,0,7);ctx.fill()}
+   if(G.trad&&G.trad.mem===G.day&&(H()>17||H()<5)){ctx.fillStyle='rgba(255,210,120,.9)';ctx.fillRect(gx-3,gy-2,1.4,2.5)}})
+  return}
+ if(o.k=='est'){const p=o.prog==null?1:o.prog;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+2,16,6,0,0,7);ctx.fill();ctx.fillStyle='#9a958c';ctx.fillRect(x-12,y-10,24,12);ctx.fillStyle='#b5b0a6';ctx.fillRect(x-14,y-12,28,4);ctx.fillRect(x-14,y-1,28,3);
+  if(p>.15){const hh=34*Math.min(1,p),c=p>=1?'#9a7440':'#b9b3a6';ctx.save();ctx.beginPath();ctx.rect(x-12,y-12-hh,24,hh);ctx.clip();ctx.fillStyle=c;ctx.fillRect(x-4,y-30,8,18);ctx.fillRect(x-7,y-28,3,12);ctx.fillRect(x+4,y-34,3,14);
+   ctx.beginPath();ctx.arc(x,y-34,4.5,0,7);ctx.fill();if(o.sx=='f'){ctx.beginPath();ctx.moveTo(x-6,y-12);ctx.lineTo(x+6,y-12);ctx.lineTo(x+4,y-24);ctx.lineTo(x-4,y-24);ctx.closePath();ctx.fill()}ctx.restore()}
+  if(p<1)scaffold({x,y:y-4},26,44);else if(H()>18||H()<6){ctx.fillStyle='rgba(255,200,110,.85)';ctx.fillRect(x-11,y-13,2,3);ctx.fillRect(x+9,y-13,2,3)}}}
+function tradDay(){try{funeralDay();graveDay();skyDay();festivalDay();statueDay()}catch(e){console.error(e)}}
 /* ===== MÓDULO 8 · INTERFACE: painel do topo, laço principal, velocidade, zoom e toque ===== */
 const bar=(v,c)=>'<span class=br><u style="width:'+Math.round(v*.3)+'px;background:'+c+'"></u></span>';
 function ui(){const hr=H(),hh=Math.floor(hr),mm=Math.floor((hr%1)*60);$('mm').style.top=($('dt').getBoundingClientRect().bottom+8)+'px';
@@ -1548,6 +1643,10 @@ function autoteste(){const out=[],ok=(n,f)=>{try{f();out.push([true,n,''])}catch
    declareWar(G.isls[1],'them');for(let i=0;i<6;i++){G.day=G.isls[1].nr||G.day;raid(G.isls[1])}propose(G.isls[1],'paz');s.mil=2;s.pop=20;s.war=1;s.turn='us';raid(s);G.vs={i:0,d:G.day,x:CX,y:CY+300};vw();draw();bkMundo();if(!sane(G))throw new Error('valores inválidos')});
   ok('Aplicativo e compartilhar',()=>{if(!$('inst')||typeof shareIsl!='function')throw new Error('falta o botão de instalar');newGame('T24');shareIsl();if(!dsHTML().includes('data-f="share"'))throw new Error('sem botão de compartilhar')});
   ok('Desenho e painéis',()=>{const s0=G.st.slice();G.st.push({k:'hut',x:CX,y:CY,hp:100,lv:2},{k:'hut',x:CX+60,y:CY,hp:100,lv:3});CV.forEach((c,i)=>G.st.push({k:'civ',t:c[0],x:CX+i*30,y:CY+60}));try{vw();G.st.forEach(o=>dSt2(o));draw();ui();bkPessoas();bkLeis();bkHist();bkNat();bkCiv();v5vila()}finally{G.st=s0}});
+  ok('Tradições',()=>{newGame('T25');for(let i=0;i<8;i++)mk(i%2?'m':'f','R'+i,1,CX+i*9,CY);const a=G.ag.find(x=>x.alive&&!x.kid);legend(a,a.sex=='f'?'fundadora':'fundador','teste');die(a,'velhice');const cm=G.st.find(o=>o.k=='cem');if(!cm||!cm.gr.length)throw new Error('sem cemitério');if(landN(cm.x,cm.y)>=.7)throw new Error('cemitério fora da ilha');funeralDay();
+   G.crop=500;G.day=25;festivalDay();if(!(G.trad.fest||[]).length)throw new Error('o festival não aconteceu');
+   G.stage=2;G.stone=200;G.wood=200;G.trad.estD=-999;statueDay();const e=G.st.find(o=>o.k=='est');if(!e)throw new Error('a estátua não começou');for(let i=0;i<40;i++)statueDay();if(e.prog<1)throw new Error('a estátua não ficou pronta');
+   const on=SPR.on;for(const k of['cometa','eclipse','aurora','baleias']){G.tt=Math.floor(G.tt)+(k=='eclipse'?.47:.95);G.trad.sky={k,a:G.tt-.1,b:G.tt+.5,an:0};if(!skyOn(k))throw new Error(k+' não apareceu');vw();draw()}G.trad.sky=null;G.trad.festD=G.day;draw();SPR.on=on});
   ok('Salvar e carregar',()=>{const d=JSON.parse(snapData());if(d.v!=SV||!sane(d.G)||d.G.ag.length!=G.ag.length)throw new Error('dados salvos inválidos')});
  }finally{try{newGame()}catch(e){}clock=sv.clock;speed=sv.speed;musicOn=sv.musicOn;started=false;TESTING=false}
  return out}
