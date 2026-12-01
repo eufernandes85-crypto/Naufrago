@@ -5,7 +5,7 @@
    - Cada função tem UMA definição. Para mudar um comportamento, edite a função no módulo dela.
    - Não acrescente camadas no fim do arquivo (const _x=f; f=function(){...}) nem repita "function nome(". O jogo avisa na tela se isso acontecer.
    - A inicialização fica sempre na última linha. Depois de editar, abra o jogo e toque em "🧪 Testar o jogo". */
-const VERSAO='24';let TESTING=false;
+const VERSAO='25';let TESTING=false;
 (function(){const t0=performance.now();let n=0;addEventListener('error',e=>{if(performance.now()-t0<6000||++n>=3){const b=document.getElementById('errbar');if(b){b.textContent='⚠ Erro: '+(e.message||'desconhecido')+(e.lineno?' (linha '+e.lineno+')':'')+' — toque para fechar';b.style.display='block'}}})})();
 /* ===== MÓDULO 1 · NÚCLEO: utilitários, constantes e estado global ===== */
 let RNG=Math.random,CODE='',SHOWTH=0;try{SHOWTH=localStorage.getItem('naufrago_th')=='1'?1:0}catch(e){}
@@ -32,6 +32,19 @@ function mk(sex,name,adult,x,y,hu=90){const a={id:G.id++,born:G.day,sex,name,age
 function setBio(p){BIO=(p||[.011,.013,.008,1,2,3]).slice(0,6);const v=[];for(let y=120;y<H0-120;y+=24)for(let x=60;x<W-60;x+=24)if(landN(x,y)<.9)v.push(bioV(x,y));v.sort((a,b)=>a-b);BIO[6]=v.length?v[Math.floor(v.length*.2)]:-.4;BIO[7]=v.length?v[Math.floor(v.length*.58)]:.15;BSH=null}
 function bioShare(){if(BSH)return BSH;const c={f:0,c:0,r:0};let n=0;for(let y=120;y<H0-120;y+=24)for(let x=60;x<W-60;x+=24)if(landN(x,y)<.9){c[bioAt(x,y)]++;n++}n=n||1;return BSH={f:c.f/n,c:c.c/n,r:c.r/n}}
 function spotB(b,cx,cy,r0,r1,gap,ln){let p;for(let i=0;i<10;i++){p=spot(cx,cy,r0,r1,gap,ln);if(bioAt(p.x,p.y)==b)break}return p}
+/* v25 · lugar de plantar: árvores longe das casas e lavouras juntas num só campo, nunca em cima de nada. Sem lugar bom, não planta */
+function spotN(cx,cy,r0,r1,gap,ln,f){for(let i=0;i<80;i++){const an=R()*6.283,r=rnd(r0,r1),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;if(landN(x,y)<ln&&[...G.trees,...G.bush.filter(b=>!b.pet),...G.st,PD].every(o=>Math.hypot(o.x-x,o.y-y)>gap+(o.r||0))&&(!f||f({x,y})))return{x,y}}return null}
+function treeSpot(){for(let i=0;i<6;i++){const b=R()<.75?'f':'c',p=spotN(CX,CY,0,480,24,.64,q=>farTown(q)&&bioAt(q.x,q.y)==b);if(p)return p}return spotN(CX,CY,0,480,24,.64,farTown)}
+function farmOK(x,y,me){if(landN(x,y)>=.66||Math.hypot(PD.x-x,PD.y-y)<PD.r+26)return false;
+ for(const o of [...G.st,...G.ag.filter(a=>a!==me&&a.alive&&a.act=='farm'&&a.o&&a.o.nw).map(a=>({k:'farm',x:a.o.x,y:a.o.y}))]){const dx=Math.abs(o.x-x),dy=Math.abs(o.y-y);if(o.k=='farm'?dx<36&&dy<20:Math.hypot(dx,dy)<(o.r||(o.k=='civ'?40:o.k=='hut'?30:o.k=='pen'?34:16))+22)return false}
+ return[...G.trees,...G.bush.filter(b=>!b.pet)].every(t=>Math.abs(t.x-x)>26||Math.abs(t.y-y)>18)}
+function farmSpot(){const F=G.st.filter(o=>o.k=='farm');
+ if(F.length){const mx=F.reduce((s,f)=>s+f.x,0)/F.length,my=F.reduce((s,f)=>s+f.y,0)/F.length;let b=null,bd=1e9;
+  for(const f of F)for(const[dx,dy]of[[38,0],[-38,0],[0,22],[0,-22],[38,22],[-38,22],[38,-22],[-38,-22]]){const x=f.x+dx,y=f.y+dy,d=Math.hypot(x-mx,(y-my)*1.6);if(d<bd&&farmOK(x,y)){b={x,y};bd=d}}
+  if(b)return b}
+ /* primeiro campo (ou o campo não tem mais para onde crescer): terreno aberto logo depois das casas, de preferência fora da mata */
+ let b=null,bd=1e9;const s=SCL[G.stage||0];for(let i=0;i<220;i++){const an=R()*6.283,r=rnd(70,230)*s,x=CX+15+Math.cos(an)*r,y=CY+35+Math.sin(an)*r*.8;if(!farmOK(x,y))continue;const d=r+(bioAt(x,y)=='f'?120:0);if(d<bd){b={x,y};bd=d}}
+ return b}
 function decor(){const r0=RNG;RNG=mul(hcode(CODE)^0x5bd1e995);try{TF.length=0;for(let i=0;i<190;i++){const p={x:rnd(40,W-40),y:rnd(100,H0-100)};if(landN(p.x,p.y)<.82)TF.push(p)}
 FL.length=0;for(let i=0;i<160;i++){const p={x:rnd(40,W-40),y:rnd(100,H0-100),c:pick(['#e0455a','#e8a33d','#9a5ad0','#5aa8ff','#fff'])};if(landN(p.x,p.y)<.8)FL.push(p)}
 RK.length=0;for(let i=0;i<90;i++){const an=i/90*6.283,r=rr(an)*rnd(.9,.99);RK.push({x:CX+Math.cos(an)*RX*r,y:CY+Math.sin(an)*RY*r,w:rnd(3,7)})}DEC=mkDec();GRs=-1}finally{RNG=r0}}
@@ -102,8 +115,8 @@ function start(a,ac){if(!NA.includes(ac)){
  case'fire':case'cistern':{const p=cs();return P(p,p.x,p.y+10,ac=='fire'?.05:.12)}
  case'refuel':o=nr(ST('fire'));return P(o,o.x+10,o.y+8,.04);
  case'hut':{const h=ST('hut').find(h=>h.hp<60);if(h&&G.wood>=2)return P({rep:h},h.x,h.y+14,.08);const p=cs(42,150);return P(p,p.x,p.y+16,.2)}
- case'plant':{let p=spotB(R()<.75?'f':'c',CX,CY,0,480,24,.64);for(let i=0;i<10&&!farTown(p);i++)p=spotB(R()<.75?'f':'c',CX,CY,0,480,24,.64);return P(p,p.x,p.y+6,.06)}
- case'farm':{o=ST('farm').find(f=>f.s=='ready')||(G.seeds>=1&&ST('farm').find(f=>f.s=='empty'));if(o)return P(o,o.x,o.y+8,.06);const p=cs(26,150);p.nw=1;return P(p,p.x,p.y+8,.1)}
+ case'plant':{const p=treeSpot();if(!p)return 0;return P(p,p.x,p.y+6,.06)}
+ case'farm':{o=ST('farm').find(f=>f.s=='ready')||(G.seeds>=1&&ST('farm').find(f=>f.s=='empty'));if(o)return P(o,o.x,o.y+8,.06);const p=farmSpot();if(!p)return 0;p.nw=1;return P(p,p.x,p.y+8,.1)}
  case'sleep':{const t=nr(ST('hut'),h=>h.hp>0)||nr(ST('fire'),f=>f.fuel>0)||a;return P(0,t.x+(t==a?0:6),t.y+(t==a?0:10),0)}
  case'bond':{const p=ptn(a);return P(p,p.x+(a.x<p.x?-12:12),p.y,.1)}
  case'steal':{o=nr(G.ag,x=>x!==a&&x.alive&&x.sf>0);return P(o,o.x+10,o.y,.06)}
@@ -196,9 +209,9 @@ if(ac=='pen'){a.act=0;if(G.wood>=6&&ST('pen').length<2&&o){G.wood-=6;G.st.push({
  case'spear':if(G.wood>=2){G.wood-=2;G.spear=1;L(a.name+' fez uma lança.')}break;
  case'fire':if(G.wood>=3){G.wood-=3;G.st.push({k:'fire',x:o.x,y:o.y,fuel:1.4});L('Fogueira acesa.')}break;
  case'refuel':if(G.wood>=2&&o){G.wood-=2;o.fuel=Math.min(2.5,o.fuel+1)}break;
- case'hut':if(o.rep&&G.wood>=2){G.wood-=2;o.rep.hp=100}else if(G.wood>=8){G.wood-=8;G.st.push({k:'hut',x:o.x,y:o.y,hp:100});L('Uma cabana foi construída.')}break;
- case'plant':if(G.seeds>=1){G.seeds--;G.trees.push({x:o.x,y:o.y,fr:0,wd:3,age:0,v:G.trees.length%3})}break;
- case'farm':if(o.s=='ready'){G.crop+=3+(R()<.5);G.seeds++;o.s='empty';L('Colheita!')}else if(o.s=='empty'&&G.seeds>=1){G.seeds--;o.s='grow';o.g=0}else if(o.nw&&G.seeds>=1&&G.wood>=1){G.seeds--;G.wood--;G.st.push({k:'farm',x:o.x,y:o.y,s:'grow',g:0});L('Nova lavoura plantada.')}break;
+ case'hut':if(o.rep&&G.wood>=2){G.wood-=2;o.rep.hp=100}else if(G.wood>=8&&!G.st.some(q=>(q.k=='hut'||q.k=='civ')&&Math.hypot(q.x-o.x,q.y-o.y)<(q.r||30)*.7+12)){G.wood-=8;G.st.push({k:'hut',x:o.x,y:o.y,hp:100});L('Uma cabana foi construída.')}break;
+ case'plant':if(G.seeds>=1&&farTown(o)&&G.trees.every(t=>Math.hypot(t.x-o.x,t.y-o.y)>20)){G.seeds--;G.trees.push({x:o.x,y:o.y,fr:0,wd:3,age:0,v:G.trees.length%3})}break;
+ case'farm':if(o.s=='ready'){G.crop+=3+(R()<.5);G.seeds++;o.s='empty';L('Colheita!')}else if(o.s=='empty'&&G.seeds>=1){G.seeds--;o.s='grow';o.g=0}else if(o.nw&&G.seeds>=1&&G.wood>=1&&farmOK(o.x,o.y,a)){G.seeds--;G.wood--;G.st.push({k:'farm',x:o.x,y:o.y,s:'grow',g:0});L('Nova lavoura plantada.')}break;
  case'cistern':if(G.wood>=5){G.wood-=5;G.st.push({k:'cist',x:o.x,y:o.y,w:0})}break;
  case'pilfer':{let n=0;while(n<3&&foodP()>0){n++;if(G.fruit>0)G.fruit--;else if(G.crop>0)G.crop--;else if(G.fishI>0)G.fishI--;else G.meat--;a.sf++}if(R()<detect(a)){crime(a,null,'furto do estoque');a.rp=cl(a.rp-8)}else if(R()<.3)L('Alguém mexeu no estoque comum sem ninguém ver...');break}
  case'hoard':{let n=0;while(n<3&&foodP()>0){n++;if(G.meat>0)G.meat--;else if(G.fishI>0)G.fishI--;else if(G.crop>0)G.crop--;else G.fruit--;a.sf++}a.rp=cl(a.rp-(art('posse')?0:2));G.ag.forEach(p=>{if(p!==a&&p.alive&&!p.kid&&dist(p,a)<130)p.mo=cl(p.mo-4)});L(a.name+' guarda comida só para si.');if(art('partilha')&&a.sf>=6&&R()<detect(a)*.3)crime(a,null,'acúmulo de comida');break}
@@ -215,7 +228,7 @@ if(ac=='pen'){a.act=0;if(G.wood>=6&&ST('pen').length<2&&o){G.wood-=6;G.st.push({
  case'heal':if(o&&o.alive&&o.sick>0&&dist(a,o)<70){o.sick=Math.max(0,o.sick-1);o.hp=cl(o.hp+12);o.mo=cl(o.mo+6);a.rp=cl(a.rp+3);relAdd(o,a,12);G.fx.push({x:o.x,y:o.y-30,t:clock,e:'🌿'});if(!o.sick)L('🌿 '+a.name+' curou '+o.name+'.')}break;
  case'sand':G.sand+=2;break;
  case'hunt':if(G.an.includes(o)&&dist(a,o)<50){if(R()<(G.tool?.8:G.spear?.55:.25)){G.an=G.an.filter(x=>x!=o);G.meat+=2;G.hide+=1+(R()<.4);L(a.name+' caçou um animal.')}if(R()<.06){a.hp-=15;sick(a,'ferida')}}break;
- case'craft':{const c=crf();if(c=='roupa'){G.hide-=2;const v=G.ag.find(x=>x.alive&&!x.cl);v.cl=1;L('🧥 '+v.name+' ganhou roupas de pele.')}else if(c=='vidro'){G.sand-=3;G.glass++;L('Vidro soprado!')}else if(c=='ferr'){G.iron-=2;G.wood--;G.tool=1;L('⚒ Ferramentas de ferro forjadas.')}else if(c=='estufa'){const p=cs(28,95);G.glass-=3;G.wood-=3;G.st.push({k:'farm',x:p.x,y:p.y,s:'empty',g:0,gh:1});L('Estufa pronta: planta até no inverno.')}break}
+ case'craft':{const c=crf();if(c=='roupa'){G.hide-=2;const v=G.ag.find(x=>x.alive&&!x.cl);v.cl=1;L('🧥 '+v.name+' ganhou roupas de pele.')}else if(c=='vidro'){G.sand-=3;G.glass++;L('Vidro soprado!')}else if(c=='ferr'){G.iron-=2;G.wood--;G.tool=1;L('⚒ Ferramentas de ferro forjadas.')}else if(c=='estufa'){const p=farmSpot()||cs(28,95);G.glass-=3;G.wood-=3;G.st.push({k:'farm',x:p.x,y:p.y,s:'empty',g:0,gh:1});L('Estufa pronta: planta até no inverno.')}break}
  case'rest':a.en=cl(a.en+8);a.hp=cl(a.hp+2);break;
  case'bond':{const p=o;if(p&&p.alive&&dist(a,p)<40){a.bond+=25;p.bond+=25;relAdd(a,p,6,true);G.fx.push({x:(a.x+p.x)/2,y:a.y-26,t:clock,e:'❤'});if(a.sp==null&&p.sp==null&&a.bond>=60&&p.bond>=60&&!kin(a,p))marry(a,p);const f=a.sex=='f'?a:p;if(a.sp==p.id&&f.pg<0&&f.cd<=0&&f.bond>=35&&f.hp>45&&f.hu>35&&season()!=3&&food0()>=alv()*4&&R()<.5){f.pg=0;f.pgBy=(f===a?p:a).id;L('🤰 '+f.name+' está grávida!')}}}}}if(a.mt&&a.mt.alive&&a.mt.tame&&a.mt.hu>=25&&['chop','forage','mine','hunt'].includes(ac)){let b=0;if(G.wood>w){G.wood++;b=1}if(G.fruit>f){G.fruit++;b=1}if(G.iron>i){G.iron++;b=1}if(b){a.mt.ld=clock;a.mt.hu-=1.5}}}if(!k||!a.sk)return;const lv=a.sk[k]||0;
 if(R()<Math.min(.6,lv*.06)){if(G.wood>w)G.wood++;else if(G.fruit>f)G.fruit++;else if(G.iron>i)G.iron++;else if(G.meat>m)G.meat++;else if(G.fishI>fi)G.fishI++;else if(G.crop>cr)G.crop++}
@@ -1122,7 +1135,7 @@ function sprR(a,x,y,s,mv,HR){if(!SPR.ok||!SPR.on||!SPR.px.r)return false;const s
 /* lugar para construir: procura cada vez mais longe; árvores não bloqueiam (a clareira diária corta as que ficarem coladas); só prédios, lavouras e a lagoa bloqueiam */
 function bspot(cx,cy,r0,r1,gap){for(let pass=0;pass<5;pass++){const R1=r1*(1+pass*.3);for(let i=0;i<70;i++){const an=R()*6.283,r=rnd(r0,R1),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;
   if(landN(x,y)<.7&&[...G.st,PD].every(o=>Math.hypot(o.x-x,o.y-y)>gap+(o.r||0))){return{x,y}}}}
- return spot(cx,cy,r0,r1*2.2,gap*.7,.72)}
+ return spotN(cx,cy,r0,r1*2.2,gap*.7,.72)||spot(cx,cy,r0,r1*2.2,gap*.7,.72)}
 /* jogos salvos antigos: afasta uma vez os prédios que nasceram uns em cima dos outros */
 function relayout(){if(G.lay17||!cityOn())return;G.lay17=1;cityFoot();const bs=G.st.filter(o=>o.k=='civ'||o.k=='hut').sort((a,b)=>(b.r||0)-(a.r||0)),done=[];let mv=0;
  for(const o of bs){const hit=done.some(p=>Math.hypot(p.x-o.x,p.y-o.y)<((p.r||0)+(o.r||0))*.75);if(hit&&o.t!='porto'&&o.t!='farol'&&o.t!='obra'){const keep=G.st;G.st=done.concat(G.st.filter(x=>x.k!='civ'&&x.k!='hut'));const p=bspot(CX+15,CY+35,18,150*SCL[G.stage||0],(o.r||30)+10);G.st=keep;o.x=p.x;o.y=p.y;mv++}done.push(o)}

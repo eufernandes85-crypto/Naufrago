@@ -1,13 +1,16 @@
 NÁUFRAGO IA - versão com API de IA (Claude, ChatGPT ou Gemini)
 
 COMO FUNCIONA
-O jogo (index.html) pede as decisões da IA para uma função no servidor (netlify/functions/ai.js).
+O jogo (index.html, com css/, js/ e img/) pede as decisões da IA para uma função no servidor
+(netlify/functions/ai.js).
 Só essa função conhece sua chave de API. A chave NUNCA fica no navegador.
 Se a função não existir ou estiver sem chave, o jogo roda só com o instinto básico.
 
 PASSO A PASSO (recomendado: GitHub + Netlify)
 1. Crie um repositório no GitHub e envie TODO o conteúdo desta pasta
-   (index.html, netlify.toml e a pasta netlify).
+   (index.html, sw.js, manifest.webmanifest, netlify.toml e as pastas css, js, img e netlify).
+   (Este jogo já está no GitHub: eufernandes85-crypto/Naufrago. Cada mudança que entra na
+   branch main é publicada sozinha pelo Netlify.)
 2. No Netlify: Add new site > Import an existing project > escolha o repositório.
    Não precisa configurar build. Clique em Deploy.
 3. No Netlify, abra Site configuration > Environment variables e crie:
@@ -36,3 +39,9 @@ CUIDADOS COM CUSTO E SEGURANÇA
 - Defina um limite de gasto mensal no painel do provedor (Anthropic, OpenAI ou Google).
 - Use ALLOWED_ORIGIN e RATE_PER_MIN para reduzir abuso.
 - Nunca coloque a chave dentro do index.html nem envie ela para o GitHub.
+- A assinatura do Claude (o chat) NÃO inclui a API: a API é cobrada à parte em console.anthropic.com.
+- O Gemini tem um nível gratuito no Google AI Studio, com limite de chamadas por minuto e por dia.
+  Quando o limite acaba, o jogo volta para o "instinto" até o limite renovar.
+
+TESTAR
+Na tela inicial, toque em "🧪 Testar o jogo": o jogo roda as verificações dele mesmo.
